@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ShieldCheck, CreditCard, Lock, ArrowLeft, CheckCircle2, Loader2, Wifi, ArrowRight, ChevronDown, AlertCircle, X } from 'lucide-react';
 import { useFlutterwave, closePaymentModal } from 'flutterwave-react-v3';
+import gsap from 'gsap';
 
 // PASTE YOUR PUBLIC KEY BELOW
 const FLUTTERWAVE_PUBLIC_KEY = "FLWPUBK_TEST-2178f89ccd3b03c858efbc247131fe17-X";
@@ -40,6 +41,32 @@ const Checkout: React.FC<CheckoutProps> = ({ onBack }) => {
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+
+  // GSAP Refs
+  const headerRef = useRef<HTMLDivElement>(null);
+  const sectionsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const summaryRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // Initial States
+    gsap.set(headerRef.current, { y: -20, opacity: 0 });
+    gsap.set(sectionsRef.current, { y: 20, opacity: 0 });
+    gsap.set(summaryRef.current, { x: 20, opacity: 0 });
+
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+    tl.to(headerRef.current, { y: 0, opacity: 1, duration: 0.6 })
+      .to(sectionsRef.current, { y: 0, opacity: 1, duration: 0.6, stagger: 0.1 }, "-=0.4")
+      .to(summaryRef.current, { x: 0, opacity: 1, duration: 0.8 }, "-=0.6");
+
+  }, []);
+
+  const addToSectionsRef = (el: HTMLDivElement | null) => {
+    if (el && !sectionsRef.current.includes(el)) {
+      sectionsRef.current.push(el);
+    }
+  };
+
 
   // Centralized validation logic
   const getFieldError = (name: string, value: string, currentFormData: typeof formData) => {
@@ -143,7 +170,7 @@ const Checkout: React.FC<CheckoutProps> = ({ onBack }) => {
     customizations: {
       title: 'Stuckinprofit Academy',
       description: 'Signature Offer Access',
-      logo: 'https://drive.google.com/uc?export=view&id=1KnHN3UYd6sKFfhWDmS39AVJ-AsDahozK',
+      logo: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', // Transparent placeholder to satisfy type requirements
     },
   };
 
@@ -293,19 +320,23 @@ const Checkout: React.FC<CheckoutProps> = ({ onBack }) => {
       )}
 
       <div className="max-w-7xl mx-auto">
-        <button 
-          onClick={onBack}
-          className="mb-8 text-gray-400 hover:text-white transition-colors flex items-center gap-2 group"
-        >
-          <ArrowLeft size={20} className="group-hover:-translate-x-1 transition-transform" />
-          Back to Academy
-        </button>
+        <div ref={headerRef}>
+          <button 
+            onClick={onBack}
+            className="mb-8 text-gray-400 hover:text-white transition-colors flex items-center gap-2 group"
+          >
+            <ArrowLeft size={20} className="group-hover:-translate-x-1 transition-transform" />
+            Back to Academy
+          </button>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
           {/* LEFT COLUMN - FORM */}
           <div className="lg:col-span-7">
-            <h1 className="text-4xl md:text-5xl font-bold mb-2 tracking-tight">Checkout</h1>
-            <p className="text-gray-400 mb-12">Secure your lifetime access to the academy.</p>
+            <div ref={headerRef}>
+              <h1 className="text-4xl md:text-5xl font-bold mb-2 tracking-tight">Checkout</h1>
+              <p className="text-gray-400 mb-12">Secure your lifetime access to the academy.</p>
+            </div>
 
             <form id="checkout-form" onSubmit={handleSubmit} className="space-y-12" noValidate>
               
@@ -354,7 +385,7 @@ const Checkout: React.FC<CheckoutProps> = ({ onBack }) => {
               )}
               
               {/* 1. Contact Information */}
-              <div className="animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
+              <div ref={addToSectionsRef}>
                 <h2 className="text-xl font-medium mb-6 flex items-center gap-3">
                   <span className="flex items-center justify-center w-6 h-6 rounded-full bg-white/10 text-xs text-white">1</span>
                   Contact information
@@ -447,7 +478,7 @@ const Checkout: React.FC<CheckoutProps> = ({ onBack }) => {
               </div>
 
               {/* 2. Billing Details */}
-              <div className="animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
+              <div ref={addToSectionsRef}>
                 <h2 className="text-xl font-medium mb-6 flex items-center gap-3">
                   <span className="flex items-center justify-center w-6 h-6 rounded-full bg-white/10 text-xs text-white">2</span>
                   Billing details
@@ -512,7 +543,7 @@ const Checkout: React.FC<CheckoutProps> = ({ onBack }) => {
               </div>
 
               {/* 3. Payment Method */}
-              <div className="animate-fade-in-up" style={{ animationDelay: '0.3s' }}>
+              <div ref={addToSectionsRef}>
                 <h2 className="text-xl font-medium mb-6 flex items-center gap-3">
                   <span className="flex items-center justify-center w-6 h-6 rounded-full bg-white/10 text-xs text-white">3</span>
                   Payment method
@@ -535,7 +566,7 @@ const Checkout: React.FC<CheckoutProps> = ({ onBack }) => {
           </div>
 
           {/* RIGHT COLUMN - SUMMARY */}
-          <div className="lg:col-span-5 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
+          <div ref={summaryRef} className="lg:col-span-5">
             <div className="bg-[#0A0C16]/60 backdrop-blur-xl rounded-3xl p-8 border border-white/10 sticky top-24 shadow-2xl shadow-brand-purple/5">
               
               {/* Card Visual */}

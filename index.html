@@ -70,6 +70,11 @@
       .glow-shadow {
         box-shadow: 0 0 40px -10px rgba(217, 70, 239, 0.3);
       }
+      /* Hide elements initially for GSAP to reveal them */
+      .gsap-reveal {
+        opacity: 0;
+        visibility: hidden;
+      }
     </style>
   <script type="importmap">
 {
@@ -79,7 +84,10 @@
     "react-dom": "https://esm.sh/react-dom@18.3.1",
     "react-dom/": "https://esm.sh/react-dom@18.3.1/",
     "lucide-react": "https://esm.sh/lucide-react@0.263.1",
-    "flutterwave-react-v3": "https://esm.sh/flutterwave-react-v3@1.3.0?external=react,react-dom"
+    "flutterwave-react-v3": "https://esm.sh/flutterwave-react-v3@1.3.0?external=react,react-dom",
+    "gsap": "https://esm.sh/gsap@3.12.5",
+    "gsap/ScrollTrigger": "https://esm.sh/gsap@3.12.5/ScrollTrigger",
+    "gsap/": "https://esm.sh/gsap@^3.14.2/"
   }
 }
 </script>
